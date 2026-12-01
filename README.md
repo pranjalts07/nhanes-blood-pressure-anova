@@ -6,7 +6,7 @@
 ![R](https://img.shields.io/badge/R-4.5-276dc3)
 ![car](https://img.shields.io/badge/car-3.1-c9463d)
 ![emmeans](https://img.shields.io/badge/emmeans-2.0-5a9e1b)
-![Quarto](https://img.shields.io/badge/Quarto-report-75aadb)
+![Quarto](https://img.shields.io/badge/Quarto-source-75aadb)
 ![Data](https://img.shields.io/badge/data-NHANES%202009--2012-6f42c1)
 [![License](https://img.shields.io/badge/License-MIT-c9a227)](LICENSE)
 
