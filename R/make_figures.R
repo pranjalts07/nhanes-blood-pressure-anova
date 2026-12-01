@@ -1,5 +1,5 @@
 # Builds the README figures from data/nhanes_adult_bp.csv.
-# Uses the same final model as report/nhanes_bp_anova.qmd.
+# Uses the same final model as src/nhanes_bp_anova.qmd.
 
 library(car)
 library(emmeans)

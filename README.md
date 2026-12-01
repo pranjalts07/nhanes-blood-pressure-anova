@@ -73,7 +73,7 @@ install.packages(c("NHANES", "car", "emmeans"))
 source("R/prepare_data.R")   # writes data/nhanes_adult_bp.csv
 source("R/make_figures.R")   # writes figures/*.png
 ```
-Then render `report/nhanes_bp_anova.qmd` with Quarto (RStudio: Render).
+Then render `src/nhanes_bp_anova.qmd` with Quarto (RStudio: Render).
 
 ## Files
 ```
@@ -81,8 +81,8 @@ data/nhanes_adult_bp.csv           cleaned analysis data (4,460 rows)
 R/prepare_data.R                   builds the CSV from the NHANES package
 R/make_figures.R                   builds the README figures
 figures/                           README figures
-report/nhanes_bp_anova.qmd         full analysis
-report/nhanes_bp_anova.pdf         rendered output
+src/nhanes_bp_anova.qmd         full analysis
+src/nhanes_bp_anova.pdf         rendered output
 ```
 
 ## License

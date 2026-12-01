@@ -23,7 +23,7 @@ jobs:
       - name: Build the README figures
         run: Rscript R/make_figures.R
       - name: Run every code chunk of the analysis
-        working-directory: report
+        working-directory: src
         run: |
           Rscript -e 'knitr::purl("nhanes_bp_anova.qmd", output = "analysis.R", quiet = TRUE)'
           Rscript -e 'pdf(NULL); source("analysis.R", echo = FALSE)'

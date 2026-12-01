@@ -6,4 +6,4 @@
 *_files/
 *_cache/
 .quarto/
-report/*.html
+src/*.html
