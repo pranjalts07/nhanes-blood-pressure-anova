@@ -20,6 +20,8 @@ jobs:
         run: |
           Rscript R/prepare_data.R
           git diff --exit-code data/nhanes_adult_bp.csv
+      - name: Build the README figures
+        run: Rscript R/make_figures.R
       - name: Run every code chunk of the analysis
         working-directory: report
         run: |
