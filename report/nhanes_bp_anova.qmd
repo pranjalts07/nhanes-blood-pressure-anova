@@ -1,0 +1,202 @@
+---
+title: "Blood Pressure by Sex and Age Group: Two-Way ANOVA (NHANES 2009-2012)"
+author: "Pranjal T S"
+format: pdf
+editor: visual
+---
+
+## 0. Packages and data
+
+```{r}
+#| message: false
+#| warning: false
+library(car)
+library(emmeans)
+```
+
+```{r}
+# NHANES 2009-2012 adults (20+), one row per person, built by R/prepare_data.R
+dat <- read.csv("../data/nhanes_adult_bp.csv")
+dat <- within(dat, {Sex = factor(Sex); Age = factor(Age)})
+head(dat)
+str(dat)
+```
+
+```{r}
+# check balance: number of adults in each Sex x Age cell
+table(dat$Sex, dat$Age)
+tapply(dat$BP, dat$Sex:dat$Age, length)
+```
+
+## 1. Descriptive summaries and plots
+
+```{r}
+# summary of systolic blood pressure (mm Hg)
+summary(dat$BP)
+
+# cell means and standard deviations
+round(tapply(dat$BP, list(dat$Sex, dat$Age), mean), 1)
+round(tapply(dat$BP, list(dat$Sex, dat$Age), sd), 1)
+```
+
+```{r}
+#| fig-height: 4.5
+#| fig-width: 7
+# interaction plot: mean BP across age groups for each sex
+with(dat, interaction.plot(x.factor = Age, trace.factor = Sex, response = BP,
+                           type = "b", col = c("black", "red"), pch = c(19, 17),
+                           xlab = "Age group", ylab = "Mean systolic BP (mm Hg)"))
+```
+
+```{r}
+#| fig-height: 4.5
+#| fig-width: 7
+# spread of BP in each cell
+boxplot(BP ~ Sex * Age, data = dat)
+```
+
+## 2. Full two-way model with interaction
+
+```{r}
+# sum-to-zero contrasts for Type III sums of squares
+options(contrasts = c("contr.sum", "contr.poly"))
+
+fit <- aov(BP ~ Sex * Age, data = dat)
+
+# cells are unequal (171 to 427), so Type I tables depend on term order;
+# Type III tests each term adjusted for all others
+Anova(fit, type = "III")
+
+# Type II for comparison (hierarchical model building)
+Anova(fit, type = "II")
+```
+
+## 3. Checking model assumptions
+
+```{r}
+#| fig-height: 4
+#| fig-width: 9
+par(mfrow = c(1, 3))
+plot(fit, 1:2)
+hist(resid(fit), main = "Histogram of residuals", xlab = "Residuals")
+par(mfrow = c(1, 1))
+```
+
+```{r}
+# normality of residuals
+shapiro.test(fit$residuals)
+
+# constant variance across the 12 cells
+leveneTest(BP ~ Sex * Age, data = dat)
+
+```
+
+## 4. Box-Cox transformation
+
+```{r}
+#| fig-height: 4
+#| fig-width: 6
+boxCox(fit)
+```
+
+```{r}
+ptf <- powerTransform(BP ~ Sex * Age, data = dat)
+summary(ptf)
+```
+
+```{r}
+# reanalyze on the scale suggested by Box-Cox (rounded power = -1)
+dat$BP_new <- bcPower(dat$BP, ptf$roundlam)
+newfit <- aov(BP_new ~ Sex * Age, data = dat)
+Anova(newfit, type = "III")
+```
+
+```{r}
+#| fig-height: 4
+#| fig-width: 9
+par(mfrow = c(1, 3))
+plot(newfit, 1:2)
+hist(resid(newfit), main = "Histogram of residuals", xlab = "Residuals")
+par(mfrow = c(1, 1))
+```
+
+```{r}
+shapiro.test(newfit$residuals)
+leveneTest(BP_new ~ Sex * Age, data = dat)
+```
+
+```{r}
+#| fig-height: 4.5
+#| fig-width: 7
+# interaction plot on the transformed scale
+with(dat, interaction.plot(x.factor = Age, trace.factor = Sex, response = BP_new,
+                           type = "b", col = c("black", "red"), pch = c(19, 17),
+                           xlab = "Age group", ylab = "Mean transformed BP"))
+```
+
+## 5. Final model and effect sizes
+
+```{r}
+# Box-Cox improved the diagnostics substantially, so the tests use the transformed model;
+# effects are then interpreted on the original scale (mm Hg)
+Anova(newfit, type = "II")
+
+# partial eta-squared from the Type III table of the final model
+tab <- Anova(newfit, type = "III")
+ss <- tab[c("Sex", "Age", "Sex:Age"), "Sum Sq"]
+round(ss / (ss + tab["Residuals", "Sum Sq"]), 3)
+```
+
+## 6. Follow-up comparisons
+
+```{r}
+# the interaction is significant, so compare Sex within each age group (simple effects)
+# tests on the transformed scale, Holm adjustment across the 6 age groups
+em_new <- emmeans(newfit, pairwise ~ Sex | Age)
+summary(em_new$contrasts, by = NULL, adjust = "holm")
+```
+
+```{r}
+#| fig-height: 4.5
+#| fig-width: 7
+plot(em_new$contrasts)
+```
+
+```{r}
+# interpret on the original scale by back-transforming the estimates
+# bcPower with power -1 gives BP_new = 1 - 1/BP, so BP = 1 / (1 - BP_new)
+# the transformation is increasing, so back-transformed means are estimated medians (mm Hg)
+ci <- as.data.frame(confint(emmeans(newfit, ~ Sex | Age)))
+ci$median <- 1 / (1 - ci$emmean)
+ci$lower <- 1 / (1 - ci$lower.CL)
+ci$upper <- 1 / (1 - ci$upper.CL)
+ci[, c("Sex", "Age", "median", "lower", "upper")]
+```
+
+```{r}
+# estimated median BP (mm Hg) by sex and age group, and female minus male
+med <- tapply(ci$median, list(ci$Sex, ci$Age), mean)
+round(med, 1)
+round(med["female", ] - med["male", ], 1)
+```
+
+```{r}
+#| fig-height: 4.5
+#| fig-width: 7
+# estimated median BP by age group for each sex
+with(ci, interaction.plot(x.factor = Age, trace.factor = Sex, response = median,
+                          type = "b", col = c("black", "red"), pch = c(19, 17),
+                          xlab = "Age group", ylab = "Estimated median systolic BP (mm Hg)"))
+```
+
+```{r}
+#| fig-height: 4.5
+#| fig-width: 7
+emmip(newfit, Sex ~ Age, CIs = TRUE, ylab = "Estimated mean of transformed BP")
+```
+
+```{r}
+# compare age groups within each sex, Tukey adjustment (transformed scale)
+em_age <- emmeans(newfit, pairwise ~ Age | Sex)
+em_age$contrasts
+```
