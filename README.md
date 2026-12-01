@@ -32,7 +32,7 @@ Men in their 20s have systolic blood pressure about 9 mm Hg higher than women. T
 
 *Tests on the Box-Cox (inverse) scale. Medians are the model estimates back-transformed to mm Hg.
 
-![Estimated median systolic blood pressure by age group for women and men, with 95% confidence intervals](figures/median_bp_by_age_sex.png)
+![Estimated median systolic blood pressure by age group for women and men](figures/median_bp_by_age_sex.png)
 
 ## Question
 Is systolic blood pressure associated with sex and age group, and does the pattern across age groups differ between men and women?
@@ -47,7 +47,7 @@ Is systolic blood pressure associated with sex and age group, and does the patte
 ## Method
 - Two-way fixed-effects factorial ANOVA with sum-to-zero contrasts; Type III tests because cell sizes are unequal, Type II shown for model selection.
 - Diagnostics: residual plots, histogram, Shapiro-Wilk, Levene. Spread grows with age, so a Box-Cox transformation was fitted (estimated power -0.92, rounded to -1). It improved the diagnostics substantially (Levene F from 28.6 to 10.3, Shapiro W from 0.961 to 0.991), so the final tests use the transformed model and estimates are back-transformed to medians in mm Hg.
-Residual spread grows with fitted BP on the original scale (left); on the Box-Cox scale it is much more even (right).
+Residuals vs fitted values for the original model (left) and the Box-Cox model (right): the spread grows with fitted BP on the original scale and is much more even after the transformation.
 
 ![Residuals vs fitted values before and after the Box-Cox transformation](figures/diagnostics_before_after_boxcox.png)
 
