@@ -63,7 +63,7 @@ options(contrasts = c("contr.sum", "contr.poly"))
 
 fit <- aov(BP ~ Sex * Age, data = dat)
 
-# cells are unequal (171 to 427), so Type I tables depend on term order;
+# cells are unequal (274 to 427), so Type I tables depend on term order;
 # Type III tests each term adjusted for all others
 Anova(fit, type = "III")
 
